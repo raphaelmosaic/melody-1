@@ -2,7 +2,7 @@
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/keys.h>
 
-#define CONFIG_WIRELESS 1
+#include <dt-bindings/zmk/outputs.h>
 
 &mt {
     flavor = "tap-preferred";
@@ -17,12 +17,39 @@
 };
 
 / {
+    macros {
+        forget_host: forget_host {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&bt BT_CLR>;
+        };
+
+        // The printed numbers are one-based. ZMK profiles are zero-based.
+        select_host: select_host {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings = <&macro_param_1to2>, <&bt BT_SEL MACRO_PLACEHOLDER>, <&out OUT_BLE>;
+        };
+    };
+
+    behaviors {
+        clear_host: clear_host {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <2000>;
+            bindings = <&forget_host>, <&none>;
+        };
+    };
+
     keymap {
         compatible = "zmk,keymap";
 
         Colemak {
             bindings = <
-&none              &kp NUMBER_1     &kp NUMBER_2     &kp NUMBER_3     &kp NUMBER_4     &kp NUMBER_5     &none            &none             &kp NUMBER_6     &kp NUMBER_7     &kp NUMBER_8     &kp NUMBER_9     &kp NUMBER_0  &kp EQUAL
+&mo 7              &kp NUMBER_1     &kp NUMBER_2     &kp NUMBER_3     &kp NUMBER_4     &kp NUMBER_5     &none            &none             &kp NUMBER_6     &kp NUMBER_7     &kp NUMBER_8     &kp NUMBER_9     &kp NUMBER_0  &kp EQUAL
 &lt 5 TAB          &kp Q            &kp W            &kp F            &kp P            &kp B            &none            &none             &kp J            &kp L            &kp U            &kp Y            &kp SLASH     &kp EQUAL
 &mt LEFT_CONTROL F12  &kp A        &kp R            &kp S            &kp T            &kp G            &kp F13          &none             &kp M            &kp N            &kp E            &kp I            &kp O         &kp F11
 &kp LEFT_SHIFT    &lt 3 Z          &lt 4 X          &kp C            &kp D            &kp V            &none   &none    &none             &kp K            &kp H            &kp COMMA        &kp DOT          &kp MINUS     &kp EQUAL
@@ -66,7 +93,7 @@
 &none  &trans  &trans     &trans        &trans          &trans  &none         &none   &trans  &kp KP_N7  &kp KP_N8  &kp KP_N9  &none        &none
 &none  &trans  &trans     &kp KP_SLASH  &kp KP_EQUAL    &trans  &trans        &none   &trans  &kp KP_N4  &kp KP_N5  &kp KP_N6  &kp KP_PLUS  &none
 &none  &trans  &trans     &trans        &kp KP_ASTERISK  &trans  &trans  &none  &none   &none    &kp KP_N1  &kp KP_N2  &kp KP_N3    &kp KP_MINUS  &none
-&none  &trans  &trans     &trans        &trans          &trans  &trans  &trans  &trans  &none    &kp KP_N0  &none      &none        &none         &bt BT_CLR_ALL
+&none  &trans  &trans     &trans        &trans          &trans  &trans  &trans  &trans  &none    &kp KP_N0  &none      &none        &none         &none
             >;
         };
 
@@ -87,6 +114,16 @@
 &none  &kp LC(LA(LG(A)))         &kp LC(LA(LG(R)))         &kp LC(LA(LG(S)))         &kp LC(LA(LG(T)))         &kp LC(LA(LG(G)))         &none       &none       &none  &none  &none  &none  &none  &none
 &none  &kp LC(LA(LG(Z)))         &kp LC(LA(LG(X)))         &kp LC(LA(LG(C)))         &kp LC(LA(LG(D)))         &kp LC(LA(LG(V)))         &none  &none  &none       &none  &none  &none  &none  &none  &none
 &none  &trans                    &trans                    &trans                    &trans                    &trans                    &trans  &trans  &trans      &trans &trans &trans &trans &trans &none
+            >;
+        };
+
+        bluetooth {
+            bindings = <
+&trans  &select_host 0  &select_host 1  &select_host 2  &select_host 3  &select_host 4  &none         &none  &none  &none  &none  &none  &none  &none
+&none   &bt BT_DISC 0   &bt BT_DISC 1   &none           &none           &out OUT_BLE    &none         &none  &none  &none  &out OUT_USB  &none  &none  &none
+&none   &none           &none           &none           &none           &none           &none         &none  &none  &none  &none  &none  &none  &none
+&none   &none           &none           &none           &none           &none           &none  &none  &none  &none  &none  &none  &none  &none  &none
+&none   &none           &none           &none           &none           &none           &none  &none  &none  &clear_host 0 0  &none  &none  &none  &none  &none
             >;
         };
     };
