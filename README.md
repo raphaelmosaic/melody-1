@@ -31,6 +31,30 @@ any key for its firmware binding. The guide shows the layout at this revision.
    prefers USB and top-left + B prefers Bluetooth without changing the slot.
    If a Mac is unavailable, USB can take over. Check in a blank note first.
 
+### Automatic laptop keyboard control
+
+Install Karabiner-Elements on each Mac and enable Modify events for Melody
+One and the built-in keyboard. Run [Install-Melody.command](tools/karabiner/Install-Melody.command)
+once on each Mac in the profile you use. It backs up karabiner.json alongside
+the original, replaces Melody's permanent disable setting, and preserves other
+device settings. To undo, restore that backup before making further edits.
+
+With the new firmware, hold top-left and tap 1 or 2, then release both.
+Wait a moment before typing. The keyboard sends F23 to unlock the outgoing Mac,
+switches output, then sends F24 to suppress the receiving laptop's keyboard
+and media keys. Both Macs can remain connected. The rule only accepts these
+signals from Melody One (7504:24926). The trackpad remains available.
+The X-layer selectors and B/U output controls use the same signals.
+
+- After startup, pairing, wake or a missed switch, select the slot again
+  once both Macs are awake and connected. There is no confirmation from the
+  Macs. A sleeping Mac may miss its signal. USB fallback can receive it.
+- Top-left + A unlocks the current laptop keyboard. Top-left + S locks it.
+  Hold the **laptop's own Escape key for 1.5 seconds** to unlock locally.
+  With Melody disconnected the rule stops blocking laptop input.
+- Check both directions with a blank note on each Mac. Verify Melody and the
+  other laptop's built-in keyboard work, then test the Escape override.
+
 ### Recovery
 
 - Top-left + Q disconnects Mac A and top-left + W disconnects Mac B without
